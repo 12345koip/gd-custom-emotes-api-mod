@@ -12,6 +12,10 @@ CustomEmoteDef* CustomEmoteDef::GetCanonicalDef() const {
     return this->m_canonicalDef;
 }
 
+CustomEmotesContainer* CustomEmoteDef::GetOwningContainer() const {
+    return this->m_owningContainer;
+}
+
 const EmoteDef* CustomEmoteDef::GetEmoteDef() const {
     return &this->m_def;
 }

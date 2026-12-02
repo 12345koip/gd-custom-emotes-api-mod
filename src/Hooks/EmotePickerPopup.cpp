@@ -39,7 +39,7 @@ static void endSection(float& y, int& col, int& numPlacedInSection) {
 
 class $modify(EmotePickerPopup) {
     struct Fields {
-        std::map<CustomEmotesContainer*, std::vector<CCMenuItemSpriteExtra*>> customEmotes {};
+        std::map<CustomEmotesContainer*, std::vector<std::pair<CustomEmoteDef*, CCMenuItemSpriteExtra*>>> customEmotes {};
     };
 
 
@@ -77,7 +77,7 @@ class $modify(EmotePickerPopup) {
 
         //remove all current.
         for (auto& container: this->m_fields->customEmotes | std::views::values) {
-            for (const auto& emoteCell: container)
+            for (auto& emoteCell: container | std::views::values)
                 emoteCell->removeFromParent();
 
             container.clear();
@@ -86,19 +86,15 @@ class $modify(EmotePickerPopup) {
         //now add all custom emotes.
         auto* dataManager = DataManager::GetSingleton();
         for (const auto& container: dataManager->GetEmoteContainers()) {
-            if (!container->IsEnabled()) continue;
-
             for (const auto& customDef: container->GetAllCustomEmoteDefs()) {
-                if (!customDef->IsEnabled()) continue;
-
                 const auto* rawDef = customDef->GetEmoteDef();
                 auto cell = this->addCell(rawDef, rawDef->m_particleIndex);
                 if (!cell) continue;
 
                 cell->setID(fmt::format("custom_emote_{}", rawDef->m_particleIndex));
-                cell->setEnabled(this->m_canAdd);
+                cell->setEnabled(this->m_canAdd && customDef->IsEnabled());
                 cell->setOpacity(this->m_canAdd? 255: 90);
-                this->m_fields->customEmotes[container.get()].push_back(cell);
+                this->m_fields->customEmotes[container.get()].emplace_back(customDef, cell);
             }
         }
 
@@ -113,16 +109,25 @@ class $modify(EmotePickerPopup) {
         if (!lastCell) return;
         const float lowestY = lastCell->getPositionY();
 
+
         const int maxCols = std::max(3, static_cast<int>((this->m_windowWidth - 8.0f) / 26.0f));
         const float padX = (this->m_windowWidth - (maxCols * 26.0f)) * 0.5f;
         float currentY = lowestY - 25.0f;
         int currentCol = 0;
         int numPlacedInSection = 0;
 
+
+
         //place all custom emotes.
-        for (const auto& spriteList: this->m_fields->customEmotes | std::views::values) {
-            for (auto* sprite: spriteList)
-                placeEmoteCell(sprite, currentY, currentCol, numPlacedInSection, maxCols, padX);
+        for (const auto& [container, spriteList]: this->m_fields->customEmotes) {
+            for (auto& [def, sprite]: spriteList) {
+                const bool show = container->IsEnabled() && def->IsEnabled();
+                sprite->setVisible(show);
+                sprite->setEnabled(show && this->m_canAdd);
+
+                if (show)
+                    placeEmoteCell(sprite, currentY, currentCol, numPlacedInSection, maxCols, padX);
+            }
 
             endSection(currentY, currentCol, numPlacedInSection);
         }

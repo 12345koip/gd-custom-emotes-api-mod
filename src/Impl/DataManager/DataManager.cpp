@@ -14,14 +14,11 @@ void DataManager::RegisterContainer(std::unique_ptr<CustomEmotesContainer>&& con
 }
 
 CustomEmotes::CustomEmoteDef* DataManager::DefBySpriteTag(const int tag) const {
-    for (const auto& container: this->m_openContainers) {
-        auto res = container->DefByAbsoluteIndex(tag);
-        if (res.ok())
-            return res.unwrap();
-        else
-            log::debug("CustomEmoteDef not in container: {}", res.unwrapErr());
-    }
+    if (tag < kStartingBase) return nullptr;
 
-    log::debug("CustomEmoteDef for tag {} not found", tag);
-    return nullptr;
+    const int slot = (tag - kStartingBase) / kBaseStep;
+    if (slot >= this->m_openContainers.size()) return nullptr;
+
+    const auto result = this->m_openContainers[slot]->DefByAbsoluteIndex(tag);
+    return result.unwrapOr(nullptr);
 }

@@ -140,6 +140,12 @@ namespace CustomEmotes {
             GEODE_EVENT_EXPORT_MEMBER(CustomEmoteDef, void, SetFlipX, (const bool newFlipX), (this, newFlipX));
 
             /**
+             * @brief Retrieves the container owning this CustomEmoteDef.
+             * @return The container owning this CustomEmoteDef.
+             */
+            GEODE_EVENT_EXPORT_MEMBER_CONST(CustomEmoteDef, CustomEmotesContainer*, GetOwningContainer, (), (this));
+
+            /**
              * @returns The CustomEmoteDef this one is an alias too, if present. If this is not an alias, this CustomEmoteDef is returned.
              */
             GEODE_EVENT_EXPORT_MEMBER_CONST(CustomEmoteDef, CustomEmoteDef*, GetCanonicalDef, (), (this));
