@@ -7,7 +7,6 @@ using namespace geode::prelude;
 using namespace CustomEmotes::Impl;
 using namespace CustomEmotes;
 
-
 //helpers for layoutEmoteGrid.
 static void placeEmoteCell(CCNode* node, float& y, int& col, int& placedInSection, const int maxCol, const float padX) {
     if (col == maxCol) { //max columns, newline
@@ -141,7 +140,7 @@ class $modify(EmotePickerPopup) {
         auto* sprite = static_cast<CCMenuItemSpriteExtra*>(sender);
         const auto tag = sprite->getTag();
 
-        if (tag < kStartingBase) //not a custom emote.
+        if (tag < kStartingBase || tag >= kRecentEmotesBase) //not a custom emote.
             return EmotePickerPopup::onPickEmote(sender);
 
         auto* dataManager = DataManager::GetSingleton();

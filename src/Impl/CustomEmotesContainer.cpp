@@ -11,6 +11,9 @@ Result<CustomEmotesContainer*> CustomEmotesContainer::create(const std::string& 
     auto* dataManager = DataManager::GetSingleton();
     const int containerBase = dataManager->GetNextEmoteContainerBase();
 
+    if (containerBase >= kRecentEmotesBase)
+        return Err("There are too many CustomEmotesContainers open!");
+
     auto container = std::make_unique<CustomEmotesContainer>();
     container->m_name = name;
     container->m_particleBase = containerBase;
