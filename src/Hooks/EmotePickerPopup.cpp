@@ -140,7 +140,7 @@ class $modify(EmotePickerPopup) {
         auto* sprite = static_cast<CCMenuItemSpriteExtra*>(sender);
         const auto tag = sprite->getTag();
 
-        if (tag < kStartingBase || tag >= kRecentEmotesBase) //not a custom emote.
+        if (tag < kStartingBase) //not a custom emote.
             return EmotePickerPopup::onPickEmote(sender);
 
         auto* dataManager = DataManager::GetSingleton();

@@ -3,9 +3,8 @@
 #include "include/CustomEmotes.hpp"
 
 namespace CustomEmotes::Impl {
-    static constexpr int kStartingBase = 11000;
+    static constexpr int kStartingBase = 110000;
     static constexpr int kBaseStep = 150;
-    static constexpr int kRecentEmotesBase = 100000; //robtop prefixes recents with 100000.
 
     class DataManager final {
         private:
