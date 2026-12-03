@@ -2,7 +2,7 @@
 - Fixed an issue with custom emotes breaking vanilla recent emotes
 
 ## v1.0.2
-- New function for CustomEmoteDef: `GetOwningContainer`, to retrieve a `CustomEmoteDef`'s owning container
+- New function for `CustomEmoteDef`: `GetOwningContainer`, to retrieve a `CustomEmoteDef`'s owning container
 - Fixed a bug with stale state for enabling/disabling emotes
 - Minor internal refactoring
 
