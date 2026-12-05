@@ -1,3 +1,6 @@
+## v1.0.5
+- Refactored a lot of things internally for performance
+
 ## v1.0.4
 - Fixed an issue with laying out custom emotes where the header would sometimes be misplaced
 
