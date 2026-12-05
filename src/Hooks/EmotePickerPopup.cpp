@@ -119,16 +119,15 @@ class $modify(EmotePickerPopup) {
     }
 
     void onPickEmote(CCObject* sender) {
-        if (!this->canAddEmote()) return;
+        if (!this->canAddEmote()) return EmotePickerPopup::onPickEmote(sender);
+        const auto* sprite = static_cast<CCMenuItemSpriteExtra*>(sender);
 
-        auto* sprite = static_cast<CCMenuItemSpriteExtra*>(sender);
         const auto tag = sprite->getTag();
-
         if (tag < kStartingBase) //not a custom emote.
             return EmotePickerPopup::onPickEmote(sender);
 
-        auto* dataManager = DataManager::GetSingleton();
-        auto* def = dataManager->DefBySpriteTag(tag);
+        const auto* dataManager = DataManager::GetSingleton();
+        const auto* def = dataManager->DefBySpriteTag(tag);
 
         if (!def) {
             log::warn("CustomEmoteDef not found for CustomEmote. Sprite tag: {}", tag);

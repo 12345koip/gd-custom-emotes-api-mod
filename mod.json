@@ -12,6 +12,7 @@
 	"developer": "kx_",
 	"description": "Centralised support for custom emotes in mods",
     "tags": ["api", "developer", "interface"],
+    "early-load": true,
     "api": {
         "include": ["include/CustomEmotes.hpp", "include/ExtendedCompatability.hpp"]
     },

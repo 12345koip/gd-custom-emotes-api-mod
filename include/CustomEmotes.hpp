@@ -203,9 +203,16 @@ namespace CustomEmotes {
             std::vector<std::shared_ptr<CustomEmoteDef>> m_emotes {};
 
             /**
+             * The internal container for querying the CustomEmoteDef corresponding to a given name.
+             * This is primarily here to speed up lookups by name.
+             * @note The string_view's data and the pointer depend on the above container.
+             */
+            std::unordered_map<std::string_view, CustomEmoteDef*> m_emoteNameLookupMap {};
+
+            /**
              * The internal container used for all aliases of custom emotes that are a part of this container.
              */
-            std::map<int, std::vector<std::shared_ptr<CustomEmoteDef>>> m_emoteAliases;
+            std::unordered_map<std::string_view, std::shared_ptr<CustomEmoteDef>> m_emoteAliases {};
 
             /**
              * The name of this container. This is not used by this mod, but other mods may wish to use it.

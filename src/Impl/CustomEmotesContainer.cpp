@@ -33,27 +33,17 @@ Result<CustomEmoteDef*> CustomEmotesContainer::DefByAbsoluteIndex(const int inde
     return this->DefByRelativeIndex(relativeIndex);
 }
 
-//horrible time complexity, but oh well. there's no better way i can think of
+
 Result<CustomEmoteDef*> CustomEmotesContainer::DefByName(const std::string& rawName) const {
     const auto name = geode::utils::string::toLower(rawName);
 
     //search standalones
-    const auto it_standalone = std::ranges::find_if(this->m_emotes, [name](const auto& other) -> bool {
-        return other->m_name == name;
-    });
-
-    if (it_standalone != this->m_emotes.end())
-        return Ok(it_standalone->get());
+    if (this->m_emoteNameLookupMap.contains(name))
+        return Ok(this->m_emoteNameLookupMap.at(name));
 
     //now search aliases
-    for (const auto& aliasContainer: this->m_emoteAliases | std::views::values) {
-        const auto it_alias = std::ranges::find_if(aliasContainer, [name](const auto& other) -> bool {
-            return other->m_name == name;
-        });
-
-        if (it_alias != aliasContainer.end())
-            return Ok(it_alias->get());
-    }
+    if (this->m_emoteAliases.contains(name))
+        return Ok(this->m_emoteAliases.at(name).get());
 
     return Err("No CustomEmoteDef with name '{}' found in container", name);
 }
@@ -76,21 +66,23 @@ void CustomEmotesContainer::SetName(const std::string& newName) {
 
 
 Result<CustomEmoteDef*> CustomEmotesContainer::AddAliasForEmote(CustomEmoteDef* emote, const std::string& aliasName) {
-    //NOTE: multiple aliases for an emote that use the same name aren't inherently an issue, so they aren't checked for here.
-
     if (emote->IsAlias())
         return Err("cannot call CustomEmotesContainer::AddAliasForEmote with an emote alias");
     if (emote->m_owningContainer != this)
         return Err("Cannot create an alias for an emote that does not belong to this container ('{}')", aliasName);
 
+    const auto loweredName = geode::utils::string::toLower(aliasName);
+    if (this->m_emoteAliases.contains(loweredName) || this->m_emoteNameLookupMap.contains(loweredName))
+        return Err("An alias under the name '{}' already exists in this container", aliasName);
+
 
     const auto alias = std::make_shared<CustomEmoteDef>(*emote);
-    alias->m_name = geode::utils::string::toLower(aliasName);
+    alias->m_name = loweredName;
     alias->m_canonicalDef = emote;
     alias->m_def.m_isAlias = true;
     alias->m_def.m_name = alias->m_name.c_str();
 
-    this->m_emoteAliases[emote->m_relativeParticleIndex].push_back(alias);
+    this->m_emoteAliases.emplace(alias->m_name.c_str(), alias);
     return Ok(alias.get());
 }
 
@@ -109,7 +101,7 @@ std::vector<CustomEmoteDef*> CustomEmotesContainer::GetAllCustomEmoteAliases() c
     std::vector<CustomEmoteDef*> out {};
 
     //okay this views stuff is actually insanely cool
-    auto rawPtrs = this->m_emoteAliases | std::views::values | std::views::join | std::views::transform([](const auto& ptr) -> CustomEmoteDef* {
+    auto rawPtrs = this->m_emoteAliases | std::views::values | std::views::transform([](const auto& ptr) -> CustomEmoteDef* {
         return ptr.get();
     });
 
@@ -128,15 +120,15 @@ void CustomEmotesContainer::SetEnabled(const bool newEnabled) {
 Result<std::vector<CustomEmoteDef*>> CustomEmotesContainer::GetAllAliasesForEmote(const CustomEmoteDef* emote) const {
     if (emote->IsAlias())
         return Err("cannot call CustomEmotesContainer::GetAllAliasesForEmote with an emote alias");
-
-    auto& aliasesContainer = this->m_emoteAliases.at(emote->m_relativeParticleIndex);
+    if (emote->m_owningContainer != this)
+        return Err("cannot call CustomEmotesContainer::GetAllAliasesForEmote with an emote that does not belong to this container");
 
     std::vector<CustomEmoteDef*> out {};
-    out.reserve(aliasesContainer.size());
 
-    std::ranges::transform(aliasesContainer.begin(), aliasesContainer.end(), std::back_inserter(out), [](const auto& ptr) -> CustomEmoteDef* {
-       return ptr.get();
-    });
+    for (const auto& alias: this->m_emoteAliases | std::views::values) {
+        if (alias->m_relativeParticleIndex == emote->m_relativeParticleIndex)
+            out.push_back(alias.get());
+    }
 
     return Ok(out);
 }
@@ -162,7 +154,12 @@ Result<CustomEmoteDef*> CustomEmotesContainer::NewEmoteFromImage(const std::stri
 
     //must lower it to match vanilla.
     const auto emoteName = geode::utils::string::toLower(rawEmoteName);
+    if (this->m_emoteNameLookupMap.contains(emoteName) || this->m_emoteAliases.contains(emoteName))
+        return Err("An emote/alias under the name '{}' already exists in this container.", emoteName);
 
+
+
+    //add image to cache
     auto* textureCache = CCTextureCache::sharedTextureCache();
     auto* spriteFrameCache = CCSpriteFrameCache::sharedSpriteFrameCache();
 
@@ -170,6 +167,7 @@ Result<CustomEmoteDef*> CustomEmotesContainer::NewEmoteFromImage(const std::stri
     if (!texture)
         return Err("Image '{}' couldn't be added to the texture cache", fileName);
 
+    //bounds check + name setup
     const auto size = texture->getContentSize();
     const auto absoluteIndex = this->m_particleBase + this->m_nextRelativeIndex;
     const auto targetName = fmt::format("particle_{}_001.png", absoluteIndex);
@@ -177,7 +175,7 @@ Result<CustomEmoteDef*> CustomEmotesContainer::NewEmoteFromImage(const std::stri
     if (size.width <= 0 || size.height <= 0)
         return Err("Image '{}' has invalid dimensions", fileName);
 
-    //and add it under the particle name.
+    //and frame to cache
     auto* frame = CCSpriteFrame::createWithTexture(texture, {0, 0, size.width, size.height});
     spriteFrameCache->addSpriteFrame(frame, targetName.c_str());
 
@@ -194,8 +192,7 @@ Result<CustomEmoteDef*> CustomEmotesContainer::NewEmoteFromImage(const std::stri
     customDef->m_owningContainer = this;
     customDef->m_enabled = true;
 
-    //blank alias list.
-    this->m_emoteAliases[customDef->m_relativeParticleIndex] = {};
+    this->m_emoteNameLookupMap.emplace(customDef->m_name, customDef.get());
 
     this->m_emotes.push_back(customDef);
     return Ok(customDef.get());
@@ -209,7 +206,12 @@ Result<CustomEmoteDef*> CustomEmotesContainer::NewEmoteFromSpritesheet(const std
 
     //must lower it to match vanilla.
     const auto emoteName = geode::utils::string::toLower(rawEmoteName);
+    if (this->m_emoteNameLookupMap.contains(emoteName) || this->m_emoteAliases.contains(emoteName))
+        return Err("An emote/alias under the name '{}' already exists in this container.", emoteName);
 
+
+
+    //check if it exists under the format name and add it if it doesnt
     auto* spriteFrameCache = CCSpriteFrameCache::sharedSpriteFrameCache();
     auto* frame = spriteFrameCache->spriteFrameByName(frameName.data()); //geode fallback textures, no check :3
 
@@ -231,9 +233,8 @@ Result<CustomEmoteDef*> CustomEmotesContainer::NewEmoteFromSpritesheet(const std
     customDef->m_owningContainer = this;
     customDef->m_enabled = true;
 
-    //blank alias list.
-    this->m_emoteAliases[customDef->m_relativeParticleIndex] = {};
-
+    this->m_emoteNameLookupMap.emplace(customDef->m_name, customDef.get());
     this->m_emotes.push_back(customDef);
+
     return Ok(customDef.get());
 }
