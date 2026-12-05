@@ -51,24 +51,6 @@ class $modify(EmotePickerPopup) {
 
         if (!self.setHookPriority("EmotePickerPopup::onPickEmote", Priority::First))
             log::warn("Could not set hook priority for EmotePickerPopup::onPickEmote. Custom emotes may not work as expected!");
-
-
-
-
-        //better emote picker will handle laying out the emote grid, including custom emotes.
-        if (Loader::get()->isModLoaded("kx_.better-emote-picker")) {
-            log::info("Better emote picker is loaded, disabling conflicting hooks.");
-
-            auto hookRes = self.getHook("EmotePickerPopup::layoutEmoteGrid");
-            if (hookRes.isErr()) {
-                log::warn("Could not get hook for EmotePickerPopup::layoutEmoteGrid: {}", hookRes.unwrapErr());
-                return;
-            }
-
-            auto* hook = hookRes.unwrap();
-            hook->setAutoEnable(false);
-            log::info("Successfully disabled hook for EmotePickerPopup::layoutEmoteGrid");
-        }
     }
 
     void onBuildWindowContent() {
@@ -102,6 +84,8 @@ class $modify(EmotePickerPopup) {
 
     void layoutEmoteGrid() {
         EmotePickerPopup::layoutEmoteGrid();
+        if (Loader::get()->isModLoaded("kx_.better-emote-picker")) return;
+
 
         //the last non-alias def is at index 195, so its placed last and is hence the lowest in the scroller.
         const auto lastCell = this->m_scrollContentMenu->getChildByTag(195);

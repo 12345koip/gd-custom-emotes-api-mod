@@ -1,3 +1,6 @@
+## v1.0.4
+- Fixed an issue with laying out custom emotes where the header would sometimes be misplaced
+
 ## v1.0.3
 - Fixed an issue with custom emotes breaking vanilla recent emotes
 
