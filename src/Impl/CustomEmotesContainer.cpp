@@ -3,6 +3,8 @@
 #include "DataManager/DataManager.hpp"
 #include <ranges>
 
+#include "EmojiRegistryManager/EmojiRegistryManager.hpp"
+
 using namespace geode::prelude;
 using namespace CustomEmotes::Impl;
 using namespace CustomEmotes;
@@ -147,13 +149,12 @@ static EmoteDef makeEmoteDefForCustom(const std::string_view name, const int abs
     };
 }
 
-
 Result<CustomEmoteDef*> CustomEmotesContainer::NewEmoteFromImage(const std::string_view fileName, const std::string& rawEmoteName, const CustomEmoteOptions& options) {
     if (this->IsFull())
         return Err("This container is full. Please use another one.");
 
     //must lower it to match vanilla.
-    const auto emoteName = geode::utils::string::toLower(rawEmoteName);
+    auto emoteName = geode::utils::string::toLower(rawEmoteName);
     if (this->m_emoteNameLookupMap.contains(emoteName) || this->m_emoteAliases.contains(emoteName))
         return Err("An emote/alias under the name '{}' already exists in this container.", emoteName);
 
@@ -170,7 +171,7 @@ Result<CustomEmoteDef*> CustomEmotesContainer::NewEmoteFromImage(const std::stri
     //bounds check + name setup
     const auto size = texture->getContentSize();
     const auto absoluteIndex = this->m_particleBase + this->m_nextRelativeIndex;
-    const auto targetName = fmt::format("particle_{}_001.png", absoluteIndex);
+    auto targetName = fmt::format("particle_{}_001.png", absoluteIndex);
 
     if (size.width <= 0 || size.height <= 0)
         return Err("Image '{}' has invalid dimensions", fileName);
@@ -193,8 +194,11 @@ Result<CustomEmoteDef*> CustomEmotesContainer::NewEmoteFromImage(const std::stri
     customDef->m_enabled = true;
 
     this->m_emoteNameLookupMap.emplace(customDef->m_name, customDef.get());
-
     this->m_emotes.push_back(customDef);
+
+    const auto registerRes = EmoteRegistryManager::GetSingleton()->RegisterEmoji(std::move(emoteName), std::move(targetName));
+    if (!registerRes) log::warn("could not add custom emote to geode::Label: {}", registerRes.unwrapErr());
+
     return Ok(customDef.get());
 }
 
@@ -205,7 +209,7 @@ Result<CustomEmoteDef*> CustomEmotesContainer::NewEmoteFromSpritesheet(const std
         return Err("This container is full. Please use another one.");
 
     //must lower it to match vanilla.
-    const auto emoteName = geode::utils::string::toLower(rawEmoteName);
+    auto emoteName = geode::utils::string::toLower(rawEmoteName);
     if (this->m_emoteNameLookupMap.contains(emoteName) || this->m_emoteAliases.contains(emoteName))
         return Err("An emote/alias under the name '{}' already exists in this container.", emoteName);
 
@@ -216,7 +220,7 @@ Result<CustomEmoteDef*> CustomEmotesContainer::NewEmoteFromSpritesheet(const std
     auto* frame = spriteFrameCache->spriteFrameByName(frameName.data()); //geode fallback textures, no check :3
 
     const auto absoluteIndex = this->m_particleBase + this->m_nextRelativeIndex;
-    const auto targetName = fmt::format("particle_{}_001.png", absoluteIndex);
+    auto targetName = fmt::format("particle_{}_001.png", absoluteIndex);
     spriteFrameCache->addSpriteFrame(frame, targetName.c_str());
 
 
@@ -235,6 +239,9 @@ Result<CustomEmoteDef*> CustomEmotesContainer::NewEmoteFromSpritesheet(const std
 
     this->m_emoteNameLookupMap.emplace(customDef->m_name, customDef.get());
     this->m_emotes.push_back(customDef);
+
+    const auto registerRes = EmoteRegistryManager::GetSingleton()->RegisterEmoji(std::move(emoteName), std::move(targetName));
+    if (!registerRes) log::warn("could not add custom emote to geode::Label: {}", registerRes.unwrapErr());
 
     return Ok(customDef.get());
 }
