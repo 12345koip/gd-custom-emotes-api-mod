@@ -2,6 +2,7 @@
 #include <Geode/Geode.hpp>
 #include <Geode/loader/EventExport.hpp>
 #include "CustomEmotes.hpp"
+#include "CustomEmojiRegistry.hpp"
 
 #undef MY_MOD_ID
 #define MY_MOD_ID "kx_.custom-emotes-api"
@@ -30,6 +31,14 @@ namespace CustomEmotes::ExtendedCompatability {
      * @return The step factor applied to the base.
      */
     GEODE_EVENT_EXPORT(int, GetContainerBaseStep, (), ());
+
+
+    /**
+    * Returns all CustomEmojiRegistrys created by a given mod.
+    * @param modID The ID of the mod to retrieve all registries for.
+    * @return All the registries created by the given mod.
+    */
+    GEODE_EVENT_EXPORT(const std::vector<CustomEmojiRegistry*>, GetAllCustomEmojiRegistriesForMod, (const std::string& modID), (modID));
 }
 
 #undef MY_MOD_ID

@@ -196,7 +196,7 @@ Result<CustomEmoteDef*> CustomEmotesContainer::NewEmoteFromImage(const std::stri
     this->m_emoteNameLookupMap.emplace(customDef->m_name, customDef.get());
     this->m_emotes.push_back(customDef);
 
-    const auto registerRes = EmoteRegistryManager::GetSingleton()->RegisterEmoji(std::move(emoteName), std::move(targetName));
+    const auto registerRes = EmoteRegistryManager::GetSingleton()->RegisterEmojiToAllLabels(std::move(emoteName), std::move(targetName));
     if (!registerRes) log::warn("could not add custom emote to geode::Label: {}", registerRes.unwrapErr());
 
     return Ok(customDef.get());
@@ -240,7 +240,7 @@ Result<CustomEmoteDef*> CustomEmotesContainer::NewEmoteFromSpritesheet(const std
     this->m_emoteNameLookupMap.emplace(customDef->m_name, customDef.get());
     this->m_emotes.push_back(customDef);
 
-    const auto registerRes = EmoteRegistryManager::GetSingleton()->RegisterEmoji(std::move(emoteName), std::move(targetName));
+    const auto registerRes = EmoteRegistryManager::GetSingleton()->RegisterEmojiToAllLabels(std::move(emoteName), std::move(targetName));
     if (!registerRes) log::warn("could not add custom emote to geode::Label: {}", registerRes.unwrapErr());
 
     return Ok(customDef.get());

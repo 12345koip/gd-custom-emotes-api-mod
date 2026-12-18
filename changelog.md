@@ -1,4 +1,4 @@
-## v1.0.6
+## v1.1.0
 - Added support for custom emotes in `geode::Label`s. This includes support for Mod Comments.
 
 ## v1.0.5
