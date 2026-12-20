@@ -62,10 +62,15 @@ Result<CustomEmojiRegistry*> CustomEmojiRegistry::create(std::string name, const
 
 //non-members.
 
-Result<CustomEmojiRegistry*> CustomEmotes::GetCustomEmojiRegistryByName(const std::string& modID, const std::string& containerName) {
-    return EmoteRegistryManager::GetSingleton()->CustomEmojiRegistryByName(modID, containerName);
+Result<CustomEmojiRegistry*> CustomEmotes::GetCustomEmojiRegistryByName(const std::string& modID, const std::string& name) {
+    return EmoteRegistryManager::GetSingleton()->CustomEmojiRegistryByName(modID, name);
 }
 
 const std::vector<CustomEmojiRegistry*> ExtendedCompatability::GetAllCustomEmojiRegistriesForMod(const std::string& modID) {
     return EmoteRegistryManager::GetSingleton()->GetAllRegistriesForMod(modID);
+}
+
+geode::EmojiRegistry CustomEmotes::GetUneditedEmojiRegistryCopy() {
+    auto copy = EmoteRegistryManager::GetSingleton()->GetUnmodifiedVanillaRegistry();
+    return copy;
 }

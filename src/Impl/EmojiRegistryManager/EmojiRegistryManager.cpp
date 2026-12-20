@@ -88,3 +88,13 @@ Result<CustomEmojiRegistry*> EmoteRegistryManager::CustomEmojiRegistryByName(con
 
     return Ok(&(it2->second));
 }
+
+
+/*
+ * TODO:
+ * - remove this comment
+ * - add a way to get the unmodified vanilla registry (a copy)
+ * - test all of this
+ * - any other extended compat stuff u think of
+ * - docs
+ */

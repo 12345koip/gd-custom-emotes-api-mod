@@ -33,7 +33,7 @@ namespace CustomEmotes {
             GEODE_EVENT_EXPORT_MEMBER_CONST(CustomEmojiRegistry, std::string, GetName, (), (this));
 
             /**
-             * Creates a new CustomEmojiRegistry from the given CustomEmotesContainer.
+             * Creates a new CustomEmojiRegistry from the given CustomEmotesContainer, registering all its emotes.
              * @param container The container to construct the registry from.
              * @return The container, if created successfully - otherwise, an error message.
              */
@@ -55,6 +55,12 @@ namespace CustomEmotes {
      * @return The target registry, if found - otherwise, an error message.
      */
     GEODE_EVENT_EXPORT(geode::Result<CustomEmojiRegistry*>, GetCustomEmojiRegistryByName, (const std::string& modID, const std::string& name), (modID, name));
+
+    /**
+     * Returns a copy of the unedited vanilla geode::EmojiRegistry.
+     * @return A copy of the emoji registry.
+     */
+    GEODE_EVENT_EXPORT(geode::EmojiRegistry, GetUneditedEmojiRegistryCopy, (), ());
 }
 
 #undef MY_MOD_ID
