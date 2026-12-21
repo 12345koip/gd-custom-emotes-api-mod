@@ -86,6 +86,10 @@ void CustomEmoteDef::SetFlipX(const bool newFlipX) {
     this->m_def.m_flipX = newFlipX;
 }
 
+std::string_view CustomEmoteDef::GetName() const {
+    return this->m_name;
+}
+
 Result<std::vector<CustomEmoteDef*>> CustomEmoteDef::GetAliases() const {
     return this->m_owningContainer->GetAllAliasesForEmote(this);
 }

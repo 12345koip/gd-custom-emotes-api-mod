@@ -1,4 +1,4 @@
-#include "EmojiRegistryManager.hpp"
+#include "EmoteRegistryManager.hpp"
 #include <ranges>
 
 using namespace CustomEmotes::Impl;
@@ -88,14 +88,3 @@ Result<CustomEmojiRegistry*> EmoteRegistryManager::CustomEmojiRegistryByName(con
 
     return Ok(&(it2->second));
 }
-
-
-/*
- * TODO:
- * - remove this comment
- * - test all of this
- * - any other extended compat stuff u think of
- * - remove emotes disabling
- * - fix or nuke duplicate emojis (your choice)
- * - finish docs
- */

@@ -69,6 +69,11 @@ namespace CustomEmotes {
             GEODE_EVENT_EXPORT_MEMBER_CONST(CustomEmoteDef, const EmoteDef*, GetEmoteDef, (), (this));
 
             /**
+             * @return The name of the custom emote represented by this CustomEmoteDef.
+             */
+            GEODE_EVENT_EXPORT_MEMBER_CONST(CustomEmoteDef, std::string_view, GetName, (), (this));
+
+            /**
              * @return Whether or not this CustomEmoteDef is an alias for another.
              */
             GEODE_EVENT_EXPORT_MEMBER_CONST(CustomEmoteDef, bool, IsAlias, (), (this));

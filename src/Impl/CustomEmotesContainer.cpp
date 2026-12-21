@@ -3,7 +3,7 @@
 #include "ContainerManager/ContainerManager.hpp"
 #include <ranges>
 
-#include "EmojiRegistryManager/EmojiRegistryManager.hpp"
+#include "EmoteRegistryManager/EmoteRegistryManager.hpp"
 
 using namespace geode::prelude;
 using namespace CustomEmotes::Impl;

@@ -1,7 +1,7 @@
 #define GEODE_DEFINE_EVENT_EXPORTS
 #include "include/CustomEmojiRegistry.hpp"
 #include "include/ExtendedCompatibility.hpp"
-#include "src/Impl/EmojiRegistryManager/EmojiRegistryManager.hpp"
+#include "src/Impl/EmoteRegistryManager/EmoteRegistryManager.hpp"
 
 using namespace CustomEmotes;
 using namespace CustomEmotes::Impl;
@@ -26,8 +26,11 @@ void CustomEmojiRegistry::RegisterContainer(const CustomEmotesContainer* contain
             continue;
         }
 
-        const auto& entry = storageDataRes.unwrap();
-        this->insert(entry.registryKey, entry.frameName);
+        const auto& [registryKey, frameName] = storageDataRes.unwrap();
+        if (this->contains(registryKey))
+            log::warn("Emote with name '{}' already exists in CustomEmojiRegistry '{}'. Skipping.", emoteName, this->m_name);
+
+        this->insert(registryKey, frameName);
     }
 }
 
@@ -52,10 +55,22 @@ Result<CustomEmojiRegistry*> CustomEmojiRegistry::create(std::string name, const
     return Ok(ptr);
 }
 
+Result<> CustomEmojiRegistry::RegisterEmote(const CustomEmoteDef* emote) {
+    const auto* registryManager = EmoteRegistryManager::GetSingleton();
+    const char* emoteName = emote->GetEmoteDef()->m_name;
 
+    auto storageDataRes = registryManager->StorageDataForEmoteName(emoteName);
+    if (storageDataRes.isErr())
+        return Err(std::move(storageDataRes).unwrapErr());
 
+    const auto& [registryKey, frameName] = storageDataRes.unwrap();
 
+    if (this->contains(registryKey))
+        return Err("emote with name '{}' already exists in CustomEmojiRegistry '{}'", emoteName, this->m_name);
 
+    this->insert(registryKey, frameName);
+    return Ok();
+}
 
 
 //non-members.

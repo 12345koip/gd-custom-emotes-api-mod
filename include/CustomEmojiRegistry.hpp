@@ -24,8 +24,16 @@ namespace CustomEmotes {
              * @brief Registers all custom emotes in the given CustomEmoteContainer to this CustomEmojiRegistry.
              * @param container The container of all emotes to be registered.
              * @note The CustomEmojiRegistry does not track further changes to the container. Those will need to be applied manually.
+             * @note This function will skip over emojis with the same name as one that already exists in this registry.
              */
             GEODE_EVENT_EXPORT_MEMBER(CustomEmojiRegistry, void, RegisterContainer, (const CustomEmotesContainer* container), (this, container));
+
+            /**
+             * @brief Registers the given custom emote to this CustomEmojiRegistry.
+             * @param emote The emote to register.
+             * @return An error message if the emote could not be added.
+             */
+            GEODE_EVENT_EXPORT_MEMBER(CustomEmojiRegistry, geode::Result<>, RegisterEmote, (const CustomEmoteDef* emote), (this, emote));
 
             /**
              * @brief Returns this CustomEmojiRegistry's name.
@@ -38,6 +46,7 @@ namespace CustomEmotes {
              * @param container The container to construct the registry from.
              * @return The container, if created successfully - otherwise, an error message.
              * @note The CustomEmojiRegistry does not track further changes to the container. Those will need to be applied manually.
+             * @note This function will skip over emojis with the same name as one that already exists in this registry.
              */
             GEODE_EVENT_EXPORT_MEMBER_STATIC(geode::Result<CustomEmojiRegistry*>, FromContainer, (const CustomEmotesContainer* container, const geode::Mod* mod = geode::Mod::get()), (container, mod));
 
