@@ -8,7 +8,7 @@ First, specify it as a dependency in your `mod.json`:
 ```json
 {
   "dependencies": {
-    "kx_.custom-emotes-api": ">=1.0.0"
+    "kx_.custom-emotes-api": ">=2.1.0"
   }
 }
 ```
@@ -18,7 +18,7 @@ Then, include the provided header:
 #include <kx_.custom-emotes-api/CustomEmotes.hpp>
 ```
 
-This will provide you with three classes you can use to create and customise your own emotes:
+This will provide you with three classes you can use to create and customize your own emotes:
 
 - `CustomEmotesContainer`, which is used to group custom emotes of the same type together. One mod can create many custom emote containers, and each container will show as a separate section under an `EmotePickerPopup`.
 - `CustomEmoteDef`, which represents a custom emote.
@@ -63,7 +63,47 @@ $on_game(Loaded) {
 Some mods may require access to some extended compatibility features to correctly support custom emotes. For this, a second header is supplied - `ExtendedCompatibility.hpp`. See that header for documentation.
 
 ### Emoji Registries
-So that custom emotes can render across all `geode::Label`s, it modifies the base emoji registry applied to every label that supports emojis. This same registry is the one returned by `geode::EmojiRegistry::vanillaEmojis()`. If you would like to restrict 
+So that custom emotes can render across all `geode::Label`s, it modifies the base emoji registry applied to every label that supports emojis. This same registry is the one returned by `geode::EmojiRegistry::vanillaEmojis()`. If you would like to restrict your labels to a set amount of emojis, you can create a blank `CustomEmojiRegistry`, and only register the containers and individual emotes you want to it.
+
+`CustomEmojiRegistry` is a small class extending `geode::EmojiRegistry` which provides quick methods you can use to add custom emotes to it without writing the long code out yourself.
+
+For example:
+```cpp
+#include <Geode/Geode.hpp>
+#include <kx_.custom-emotes-api/CustomEmotes.hpp>
+#include <kx_.custom-emotes-api/CustomEmojiRegistry.hpp>
+#include <kx_.custom-emotes-api/ExtendedCompatibility.hpp>
+
+using namespace geode::prelude;
+using namespace CustomEmotes;
+
+$on_game(Loaded) {
+    auto containerRes = ExtendedCompatibility::GetCustomEmotesContainerByName("target container");
+    if (containerRes.isErr()) {
+        log::warn("could not find desired container!");
+        return;
+    }
+
+    CustomEmotesContainer* container = containerRes.unwrap();
+    
+    //There are two ways to do this. We can create the registry
+    //and add it manually, or we can use FromContainer, which does it for us.
+    //Note that both methods do not track changes to a container,
+    //and you'll need to update the registry accordingly.
+    auto registryRes = CustomEmojiRegistry::FromContainer(container);
+    if (registryRes.isErr()) {
+        //...
+        return;
+    }    
+
+    CustomEmojiRegistry* registry = registryRes.unwrap();
+    //Now you use it like any other geode::EmojiRegistry.
+    //For example, say you have a geode::Label called label...
+    label->setEmojiRegistry(*registry);
+}
+
+For all functions of the CustomEmojiRegistry, see its header file.
+```
 
 ### Notes
 

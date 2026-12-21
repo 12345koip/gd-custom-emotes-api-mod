@@ -33,11 +33,11 @@ namespace CustomEmotes::ExtendedCompatibility {
     GEODE_EVENT_EXPORT(int, GetContainerBaseStep, (), ());
 
     /**
-     *
-     * @return
+     * @brief Retrieves a CustomEmotesContainer by its name.
+     * @param name The name of the container to retrieve.
+     * @return The name of the container, if found - otherwise, an error message.
      */
     GEODE_EVENT_EXPORT(geode::Result<CustomEmotesContainer*>, GetCustomEmotesContainerByName, (const std::string_view name), (name));
-
 
     /**
     * Returns all CustomEmojiRegistrys created by a given mod.

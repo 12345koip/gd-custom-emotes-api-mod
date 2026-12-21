@@ -52,6 +52,7 @@ Result<CustomEmojiRegistry*> CustomEmojiRegistry::create(std::string name, const
 
     CustomEmojiRegistry registry (std::move(name), registryManager->GetUnmodifiedVanillaRegistry());
     auto* ptr = registryManager->StoreRegistryForMod(mod->getID(), std::move(registry));
+
     return Ok(ptr);
 }
 
