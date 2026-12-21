@@ -48,7 +48,7 @@ Result<CustomEmojiRegistry*> CustomEmojiRegistry::create(std::string name, const
     auto* registryManager = EmoteRegistryManager::GetSingleton();
 
     if (registryManager->RegistryWithNameExists(mod->getID(), name))
-        return Err("registry with name '{}' already exists for this mod", name);
+        return Err("registry with name '{}' already exists for mod '{}'", name, mod->getName());
 
     CustomEmojiRegistry registry (std::move(name), registryManager->GetUnmodifiedVanillaRegistry());
     auto* ptr = registryManager->StoreRegistryForMod(mod->getID(), std::move(registry));
