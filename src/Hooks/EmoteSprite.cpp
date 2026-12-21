@@ -19,8 +19,6 @@ class $modify(EmoteSprite) {
             if (result.isErr()) continue;
 
             const auto& customDef = result.unwrap();
-            if (!customDef->IsEnabled()) continue;
-
             return const_cast<EmoteDef*>(customDef->GetEmoteDef());
         }
 

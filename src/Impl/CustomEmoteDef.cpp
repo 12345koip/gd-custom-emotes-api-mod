@@ -28,18 +28,6 @@ int CustomEmoteDef::GetAbsoluteParticleIndex() const {
     return this->m_relativeParticleIndex + this->m_owningContainer->m_particleBase;
 }
 
-void CustomEmoteDef::SetEnabled(const bool enabled) {
-    this->m_enabled = enabled;
-
-    if (!this->IsAlias()) {
-        auto result = this->GetAliases();
-        if (!result.isOk()) return;
-
-        for (auto* alias: result.unwrap())
-            alias->SetEnabled(enabled);
-    }
-}
-
 void CustomEmoteDef::SetScale(const float newScale) {
     this->m_def.m_scale = newScale;
 
@@ -96,10 +84,6 @@ void CustomEmoteDef::SetColor(const ccColor3B& newColor) {
 
 void CustomEmoteDef::SetFlipX(const bool newFlipX) {
     this->m_def.m_flipX = newFlipX;
-}
-
-bool CustomEmoteDef::IsEnabled() const {
-    return this->m_enabled;
 }
 
 Result<std::vector<CustomEmoteDef*>> CustomEmoteDef::GetAliases() const {

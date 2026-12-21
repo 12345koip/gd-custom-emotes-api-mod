@@ -111,14 +111,6 @@ std::vector<CustomEmoteDef*> CustomEmotesContainer::GetAllCustomEmoteAliases() c
     return out;
 }
 
-bool CustomEmotesContainer::IsEnabled() const {
-    return this->m_enabled;
-}
-
-void CustomEmotesContainer::SetEnabled(const bool newEnabled) {
-    this->m_enabled = newEnabled;
-}
-
 Result<std::vector<CustomEmoteDef*>> CustomEmotesContainer::GetAllAliasesForEmote(const CustomEmoteDef* emote) const {
     if (emote->IsAlias())
         return Err("cannot call CustomEmotesContainer::GetAllAliasesForEmote with an emote alias");
@@ -191,7 +183,6 @@ Result<CustomEmoteDef*> CustomEmotesContainer::NewEmoteFromImage(const std::stri
     customDef->m_def = def;
     customDef->m_relativeParticleIndex = this->m_nextRelativeIndex++;
     customDef->m_owningContainer = this;
-    customDef->m_enabled = true;
 
     this->m_emoteNameLookupMap.emplace(customDef->m_name, customDef.get());
     this->m_emotes.push_back(customDef);
@@ -235,7 +226,6 @@ Result<CustomEmoteDef*> CustomEmotesContainer::NewEmoteFromSpritesheet(const std
     customDef->m_def = def;
     customDef->m_relativeParticleIndex = this->m_nextRelativeIndex++;
     customDef->m_owningContainer = this;
-    customDef->m_enabled = true;
 
     this->m_emoteNameLookupMap.emplace(customDef->m_name, customDef.get());
     this->m_emotes.push_back(customDef);

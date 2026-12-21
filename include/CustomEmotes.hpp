@@ -40,11 +40,6 @@ namespace CustomEmotes {
              */
             int m_relativeParticleIndex;
 
-            /**
-             * Whether or not this emote is currently enabled. A disabled emote will effectively not render.
-             */
-            bool m_enabled;
-
             friend class CustomEmotesContainer;
 
         public:
@@ -55,19 +50,6 @@ namespace CustomEmotes {
              * @note This cannot be called with an alias.
              */
             GEODE_EVENT_EXPORT_MEMBER(CustomEmoteDef, geode::Result<CustomEmoteDef*>, AddAlias, (const std::string& aliasName), (this, aliasName));
-
-            /**
-             * @brief Controls this emote's enabled state. A disabled emote won't render anywhere.
-             * @param enabled Whether or not this emote should be enabled.
-             * @note Calling this on an alias will only affect the alias. If you need to change the emote
-             * and its aliases, call it from `alias->GetCanonicalDef()`.
-             */
-            GEODE_EVENT_EXPORT_MEMBER(CustomEmoteDef, void, SetEnabled, (const bool enabled), (this, enabled));
-
-            /**
-             * @return Whether or not this custom emote will show in the scroller
-             */
-            GEODE_EVENT_EXPORT_MEMBER_CONST(CustomEmoteDef, bool, IsEnabled, (), (this));
 
             /**
              * @return The particle index of this emote, relative to it's owning CustomEmoteContainer's base.
@@ -229,11 +211,6 @@ namespace CustomEmotes {
              */
             int m_nextRelativeIndex = 0;
 
-            /**
-             * Whether or not this container is currently enabled. If `false`, all custom emotes in this container are effectively disabled.
-             */
-            bool m_enabled = true;
-
             friend class CustomEmoteDef;
 
         public:
@@ -306,17 +283,6 @@ namespace CustomEmotes {
              * @return The base index of this container.
              */
             GEODE_EVENT_EXPORT_MEMBER_CONST(CustomEmotesContainer, int, GetParticleIndexBase, (), (this));
-
-            /**
-             * @return Whether or not this container is enabled.
-             */
-            GEODE_EVENT_EXPORT_MEMBER_CONST(CustomEmotesContainer, bool, IsEnabled, (), (this));
-
-            /**
-             * @brief Setter to control if this emote should render in the scroller.
-             * @param newEnabled Whether or not this container should be enabled.
-             */
-            GEODE_EVENT_EXPORT_MEMBER(CustomEmotesContainer, void, SetEnabled, (const bool newEnabled), (this, newEnabled));
 
             /**
              * @brief Creates an emote alias for the given custom emote.

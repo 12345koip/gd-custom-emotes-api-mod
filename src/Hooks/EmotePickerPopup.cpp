@@ -73,7 +73,7 @@ class $modify(EmotePickerPopup) {
                 if (!cell) continue;
 
                 cell->setID(fmt::format("custom_emote_{}", rawDef->m_particleIndex));
-                cell->setEnabled(this->m_canAdd && customDef->IsEnabled());
+                cell->setEnabled(this->m_canAdd);
                 cell->setOpacity(this->m_canAdd? 255: 90);
                 this->m_fields->customEmotes[container.get()].emplace_back(customDef, cell);
             }
@@ -104,12 +104,10 @@ class $modify(EmotePickerPopup) {
         //place all custom emotes.
         for (const auto& [container, spriteList]: this->m_fields->customEmotes) {
             for (auto& [def, sprite]: spriteList) {
-                const bool show = container->IsEnabled() && def->IsEnabled();
-                sprite->setVisible(show);
-                sprite->setEnabled(show && this->m_canAdd);
+                sprite->setVisible(true);
+                sprite->setEnabled(this->m_canAdd);
 
-                if (show)
-                    placeEmoteCell(sprite, currentY, currentCol, numPlacedInSection, maxCols, padX);
+                placeEmoteCell(sprite, currentY, currentCol, numPlacedInSection, maxCols, padX);
             }
 
             endSection(currentY, currentCol, numPlacedInSection);
