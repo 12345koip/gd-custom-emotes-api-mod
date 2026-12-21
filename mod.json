@@ -14,7 +14,7 @@
     "tags": ["api", "developer", "interface"],
     "early-load": true,
     "api": {
-        "include": ["include/CustomEmotes.hpp", "include/ExtendedCompatability.hpp"]
+        "include": ["include/CustomEmotes.hpp", "include/ExtendedCompatibility.hpp", "include/CustomEmojiRegistry.hpp"]
     },
 	"dependencies": {
 		"geode.node-ids": ">=v1.23.3"

@@ -16,4 +16,4 @@
 - Minor internal refactoring
 
 ## v1.0.1
-- Compatability with Better Emote Picker
+- Compatibility with Better Emote Picker

@@ -69,12 +69,12 @@ const std::vector<CustomEmojiRegistry*> EmoteRegistryManager::GetAllRegistriesFo
     return out;
 }
 
-Result<std::u32string_view> EmoteRegistryManager::U32StringForEmoteName(const std::string& name) const {
+Result<const EmoteEntry&> EmoteRegistryManager::StorageDataForEmoteName(const std::string& name) const {
     const auto it = this->m_registeredEmojis.find(name);
     if (it == this->m_registeredEmojis.end())
-        return Err("emote with utf-32 name '{}' not found in registry", name);
+        return Err("emote with utf-8 name '{}' not found in registry", name);
 
-    return Ok(it->second.registryKey);
+    return Ok(it->second);
 }
 
 //this way avoids unnecessary re-hashing.
@@ -93,8 +93,9 @@ Result<CustomEmojiRegistry*> EmoteRegistryManager::CustomEmojiRegistryByName(con
 /*
  * TODO:
  * - remove this comment
- * - add a way to get the unmodified vanilla registry (a copy)
  * - test all of this
  * - any other extended compat stuff u think of
- * - docs
+ * - remove emotes disabling
+ * - fix or nuke duplicate emojis (your choice)
+ * - finish docs
  */

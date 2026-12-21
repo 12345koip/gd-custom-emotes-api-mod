@@ -1,6 +1,6 @@
 #define GEODE_DEFINE_EVENT_EXPORTS
 #include "include/CustomEmotes.hpp"
-#include "DataManager/DataManager.hpp"
+#include "ContainerManager/ContainerManager.hpp"
 #include <ranges>
 
 #include "EmojiRegistryManager/EmojiRegistryManager.hpp"
@@ -10,7 +10,7 @@ using namespace CustomEmotes::Impl;
 using namespace CustomEmotes;
 
 Result<CustomEmotesContainer*> CustomEmotesContainer::create(const std::string& name) {
-    auto* dataManager = DataManager::GetSingleton();
+    auto* dataManager = ContainerManager::GetSingleton();
     const int containerBase = dataManager->GetNextEmoteContainerBase();
 
     auto container = std::make_unique<CustomEmotesContainer>();

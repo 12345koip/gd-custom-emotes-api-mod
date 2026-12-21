@@ -1,6 +1,6 @@
 #define GEODE_DEFINE_EVENT_EXPORTS
 #include "include/CustomEmojiRegistry.hpp"
-#include "include/ExtendedCompatability.hpp"
+#include "include/ExtendedCompatibility.hpp"
 #include "src/Impl/EmojiRegistryManager/EmojiRegistryManager.hpp"
 
 using namespace CustomEmotes;
@@ -16,20 +16,18 @@ void CustomEmojiRegistry::RegisterContainer(const CustomEmotesContainer* contain
 
     for (const auto* def: container->GetAllCustomEmoteDefs()) {
         const auto& emoteName = def->GetEmoteDef()->m_name;
-        const auto u32NameRes = registryManager->U32StringForEmoteName(emoteName);
+        const auto storageDataRes = registryManager->StorageDataForEmoteName(emoteName);
 
-        if (u32NameRes.isErr()) {
+        if (storageDataRes.isErr()) {
             log::warn(
                 "could not register custom emote '{}' into custom emoji registry '{}': {}",
-                emoteName, this->m_name, u32NameRes.unwrapErr()
+                emoteName, this->m_name, storageDataRes.unwrapErr()
             );
             continue;
         }
 
-        this->insert(
-            u32NameRes.unwrap(),
-            fmt::format("particle_{}_001.png", def->GetAbsoluteParticleIndex())
-        );
+        const auto& entry = storageDataRes.unwrap();
+        this->insert(entry.registryKey, entry.frameName);
     }
 }
 
@@ -47,7 +45,7 @@ Result<CustomEmojiRegistry*> CustomEmojiRegistry::create(std::string name, const
     auto* registryManager = EmoteRegistryManager::GetSingleton();
 
     if (registryManager->RegistryWithNameExists(mod->getID(), name))
-        return Err("registry with name '{}' already exists for this mod");
+        return Err("registry with name '{}' already exists for this mod", name);
 
     CustomEmojiRegistry registry (std::move(name), registryManager->GetUnmodifiedVanillaRegistry());
     auto* ptr = registryManager->StoreRegistryForMod(mod->getID(), std::move(registry));
@@ -66,11 +64,11 @@ Result<CustomEmojiRegistry*> CustomEmotes::GetCustomEmojiRegistryByName(const st
     return EmoteRegistryManager::GetSingleton()->CustomEmojiRegistryByName(modID, name);
 }
 
-const std::vector<CustomEmojiRegistry*> ExtendedCompatability::GetAllCustomEmojiRegistriesForMod(const std::string& modID) {
+const std::vector<CustomEmojiRegistry*> ExtendedCompatibility::GetAllCustomEmojiRegistriesForMod(const std::string& modID) {
     return EmoteRegistryManager::GetSingleton()->GetAllRegistriesForMod(modID);
 }
 
 geode::EmojiRegistry CustomEmotes::GetUneditedEmojiRegistryCopy() {
-    auto copy = EmoteRegistryManager::GetSingleton()->GetUnmodifiedVanillaRegistry();
+    auto copy = EmoteRegistryManager::GetSingleton()->GetUnmodifiedVanillaRegistry().clone();
     return copy;
 }

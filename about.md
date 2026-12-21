@@ -20,11 +20,11 @@ Then, include the provided header:
 
 This will provide you with three classes you can use to create and customise your own emotes:
 
-- `CustomEmoteContainer`, which is used to group custom emotes of the same type together. One mod can create many custom emote containers, and each container will show as a separate section under an `EmotePickerPopup`.
+- `CustomEmotesContainer`, which is used to group custom emotes of the same type together. One mod can create many custom emote containers, and each container will show as a separate section under an `EmotePickerPopup`.
 - `CustomEmoteDef`, which represents a custom emote.
 - `CustomEmoteOptions`, which are used to specify extra options when creating a `CustomEmoteDef`, such as scale or positional offset.
 
-To create custom emotes, first create a `CustomEmoteContainer`, and then add your own emotes to it.
+To create custom emotes, first create a `CustomEmotesContainer`, and then add your own emotes to it.
 
 ### Example code
 Here is an example file used to create a custom emote using `image1.png`.
@@ -59,8 +59,11 @@ $on_game(Loaded) {
     }
 }
 ```
-### Compatability
-Some mods may require access to some extended compatability features to correctly support custom emotes. For this, a second header is supplied - `ExtendedCompatability.hpp`. See that header for documentation.
+### Compatibility
+Some mods may require access to some extended compatibility features to correctly support custom emotes. For this, a second header is supplied - `ExtendedCompatibility.hpp`. See that header for documentation.
+
+### Emoji Registries
+So that custom emotes can render across all `geode::Label`s, it modifies the base emoji registry applied to every label that supports emojis. This same registry is the one returned by `geode::EmojiRegistry::vanillaEmojis()`. If you would like to restrict 
 
 ### Notes
 

@@ -1,7 +1,7 @@
 #include <ranges>
 #include <Geode/Geode.hpp>
 #include <Geode/modify/EmotePickerPopup.hpp>
-#include "src/Impl/DataManager/DataManager.hpp"
+#include "src/Impl/ContainerManager/ContainerManager.hpp"
 
 using namespace geode::prelude;
 using namespace CustomEmotes::Impl;
@@ -65,7 +65,7 @@ class $modify(EmotePickerPopup) {
         }
 
         //now add all custom emotes.
-        auto* dataManager = DataManager::GetSingleton();
+        auto* dataManager = ContainerManager::GetSingleton();
         for (const auto& container: dataManager->GetEmoteContainers()) {
             for (const auto& customDef: container->GetAllCustomEmoteDefs()) {
                 const auto* rawDef = customDef->GetEmoteDef();
@@ -126,7 +126,7 @@ class $modify(EmotePickerPopup) {
         if (tag < kStartingBase) //not a custom emote.
             return EmotePickerPopup::onPickEmote(sender);
 
-        const auto* dataManager = DataManager::GetSingleton();
+        const auto* dataManager = ContainerManager::GetSingleton();
         const auto* def = dataManager->DefBySpriteTag(tag);
 
         if (!def) {

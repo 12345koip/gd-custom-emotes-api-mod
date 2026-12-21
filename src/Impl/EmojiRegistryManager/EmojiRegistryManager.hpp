@@ -25,7 +25,7 @@ namespace CustomEmotes::Impl {
             bool RegistryWithNameExists(const std::string& modID, const std::string& containerName) const;
             geode::Result<CustomEmojiRegistry*> CustomEmojiRegistryByName(const std::string& modID, const std::string& containerName);
             const std::vector<CustomEmojiRegistry*> GetAllRegistriesForMod(const std::string& modID);
-            geode::Result<std::u32string_view> U32StringForEmoteName(const std::string& name) const;
+            geode::Result<const EmoteEntry&> StorageDataForEmoteName(const std::string& name) const;
 
             static EmoteRegistryManager* GetSingleton() {
                 static EmoteRegistryManager singleton;

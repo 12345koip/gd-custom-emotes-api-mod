@@ -7,7 +7,7 @@
 #undef MY_MOD_ID
 #define MY_MOD_ID "kx_.custom-emotes-api"
 
-namespace CustomEmotes::ExtendedCompatability {
+namespace CustomEmotes::ExtendedCompatibility {
     /**
      * @return All `CustomEmoteContainer`s.
      */
@@ -31,6 +31,12 @@ namespace CustomEmotes::ExtendedCompatability {
      * @return The step factor applied to the base.
      */
     GEODE_EVENT_EXPORT(int, GetContainerBaseStep, (), ());
+
+    /**
+     *
+     * @return
+     */
+    GEODE_EVENT_EXPORT(geode::Result<CustomEmotesContainer*>, GetCustomEmotesContainerByName, (const std::string_view name), (name));
 
 
     /**

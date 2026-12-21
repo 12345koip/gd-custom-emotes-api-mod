@@ -1,6 +1,6 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/EmoteSprite.hpp>
-#include "src/Impl/DataManager/DataManager.hpp"
+#include "src/Impl/ContainerManager/ContainerManager.hpp"
 
 using namespace geode::prelude;
 using namespace CustomEmotes::Impl;
@@ -12,7 +12,7 @@ class $modify(EmoteSprite) {
     }
 
     static EmoteDef* defForName(const std::string& name) {
-        auto* dataManager = DataManager::GetSingleton();
+        auto* dataManager = ContainerManager::GetSingleton();
 
         for (const auto& container: dataManager->GetEmoteContainers()) {
             const auto result = container->DefByName(name);
