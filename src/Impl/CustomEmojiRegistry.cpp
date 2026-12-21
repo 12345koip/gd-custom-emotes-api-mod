@@ -1,5 +1,8 @@
 #define GEODE_DEFINE_EVENT_EXPORTS
 #include "include/CustomEmojiRegistry.hpp"
+
+#include <ranges>
+
 #include "include/ExtendedCompatibility.hpp"
 #include "src/Impl/EmoteRegistryManager/EmoteRegistryManager.hpp"
 
@@ -12,26 +15,23 @@ std::string CustomEmojiRegistry::GetName() const {
 }
 
 void CustomEmojiRegistry::RegisterContainer(const CustomEmotesContainer* container) {
-    const auto* registryManager = EmoteRegistryManager::GetSingleton();
+    //i cant introduce a private member function :(
+    //(well, i can, but... you know. public header and all...)
+    const auto registerRange = [this](const auto& emotes) {
+        for (const auto* emote: emotes) {
+            auto result = this->RegisterEmote(emote);
 
-    for (const auto* def: container->GetAllCustomEmoteDefs()) {
-        const auto& emoteName = def->GetEmoteDef()->m_name;
-        const auto storageDataRes = registryManager->StorageDataForEmoteName(emoteName);
-
-        if (storageDataRes.isErr()) {
-            log::warn(
-                "could not register custom emote '{}' into custom emoji registry '{}': {}",
-                emoteName, this->m_name, storageDataRes.unwrapErr()
-            );
-            continue;
+            if (result.isErr()) {
+                log::warn(
+                    "could not register custom emote '{}' into custom emoji registry '{}': {}",
+                    emote->GetEmoteDef()->m_name, this->m_name, result.unwrapErr()
+                );
+            }
         }
+    };
 
-        const auto& [registryKey, frameName] = storageDataRes.unwrap();
-        if (this->contains(registryKey))
-            log::warn("Emote with name '{}' already exists in CustomEmojiRegistry '{}'. Skipping.", emoteName, this->m_name);
-
-        this->insert(registryKey, frameName);
-    }
+    registerRange(container->GetAllCustomEmoteDefs());
+    registerRange(container->GetAllCustomEmoteAliases());
 }
 
 Result<CustomEmojiRegistry*> CustomEmojiRegistry::FromContainer(const CustomEmotesContainer* container, const Mod* mod) {

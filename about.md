@@ -8,7 +8,7 @@ First, specify it as a dependency in your `mod.json`:
 ```json
 {
   "dependencies": {
-    "kx_.custom-emotes-api": ">=2.1.0"
+    "kx_.custom-emotes-api": ">=2.0.0"
   }
 }
 ```

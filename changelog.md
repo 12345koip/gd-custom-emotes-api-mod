@@ -1,8 +1,9 @@
-## v2.1.0
+## v2.0.1
 - New class: `CustomEmojiRegistry`. This, and the code working with it, provides an easy way for mods to specify what custom emotes they want to render in their `geode::Label`s. See the headers for more information.
 - `CustomEmoteDef` now has a direct `GetName` method.
 - The typo `Compatability` has been fixed across all namespaces and headers to `Compatibility`.
 - The `CustomEmoteDef` and `CustomEmotesContainer` disabling/enabling system has been completely removed, due to it only half working in the first place, and there being no easy fix to make it consistently work.
+- Fixed emote aliases not rendering in `geode::Label`s
 
 ## v1.1.0
 - Added support for custom emotes in `geode::Label`s. This includes support for Mod Comments.

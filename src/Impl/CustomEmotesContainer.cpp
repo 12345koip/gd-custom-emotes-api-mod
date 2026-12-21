@@ -85,6 +85,14 @@ Result<CustomEmoteDef*> CustomEmotesContainer::AddAliasForEmote(CustomEmoteDef* 
     alias->m_def.m_name = alias->m_name.c_str();
 
     this->m_emoteAliases.emplace(alias->m_name.c_str(), alias);
+
+    auto registerRes = EmoteRegistryManager::GetSingleton()->RegisterEmojiToAllLabels(
+        aliasName,
+        fmt::format("particle_{}_001.png", alias->m_def.m_particleIndex)
+    );
+    if (!registerRes.isOk())
+        log::warn("could not register custom emote alias '{}' to geode::Labels: {}", aliasName, registerRes.unwrapErr());
+
     return Ok(alias.get());
 }
 
