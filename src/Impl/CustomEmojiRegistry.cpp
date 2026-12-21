@@ -57,10 +57,10 @@ Result<CustomEmojiRegistry*> CustomEmojiRegistry::create(std::string name, const
 }
 
 Result<> CustomEmojiRegistry::RegisterEmote(const CustomEmoteDef* emote) {
-    const auto* registryManager = EmoteRegistryManager::GetSingleton();
+    auto* registryManager = EmoteRegistryManager::GetSingleton();
     const char* emoteName = emote->GetEmoteDef()->m_name;
 
-    auto storageDataRes = registryManager->StorageDataForEmoteName(emoteName);
+    auto storageDataRes = registryManager->CreateOrGetEntryForDef(emote);
     if (storageDataRes.isErr())
         return Err(std::move(storageDataRes).unwrapErr());
 

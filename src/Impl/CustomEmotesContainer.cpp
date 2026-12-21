@@ -86,10 +86,7 @@ Result<CustomEmoteDef*> CustomEmotesContainer::AddAliasForEmote(CustomEmoteDef* 
 
     this->m_emoteAliases.emplace(alias->m_name.c_str(), alias);
 
-    auto registerRes = EmoteRegistryManager::GetSingleton()->RegisterEmojiToAllLabels(
-        aliasName,
-        fmt::format("particle_{}_001.png", alias->m_def.m_particleIndex)
-    );
+    auto registerRes = EmoteRegistryManager::GetSingleton()->RegisterDefToAllLabels(alias.get());
     if (!registerRes.isOk())
         log::warn("could not register custom emote alias '{}' to geode::Labels: {}", aliasName, registerRes.unwrapErr());
 
@@ -195,7 +192,7 @@ Result<CustomEmoteDef*> CustomEmotesContainer::NewEmoteFromImage(const std::stri
     this->m_emoteNameLookupMap.emplace(customDef->m_name, customDef.get());
     this->m_emotes.push_back(customDef);
 
-    const auto registerRes = EmoteRegistryManager::GetSingleton()->RegisterEmojiToAllLabels(std::move(emoteName), std::move(targetName));
+    const auto registerRes = EmoteRegistryManager::GetSingleton()->RegisterDefToAllLabels(customDef.get());
     if (!registerRes) log::warn("could not add custom emote to geode::Label: {}", registerRes.unwrapErr());
 
     return Ok(customDef.get());
@@ -238,7 +235,7 @@ Result<CustomEmoteDef*> CustomEmotesContainer::NewEmoteFromSpritesheet(const std
     this->m_emoteNameLookupMap.emplace(customDef->m_name, customDef.get());
     this->m_emotes.push_back(customDef);
 
-    const auto registerRes = EmoteRegistryManager::GetSingleton()->RegisterEmojiToAllLabels(std::move(emoteName), std::move(targetName));
+    const auto registerRes = EmoteRegistryManager::GetSingleton()->RegisterDefToAllLabels(customDef.get());
     if (!registerRes) log::warn("could not add custom emote to geode::Label: {}", registerRes.unwrapErr());
 
     return Ok(customDef.get());

@@ -10,30 +10,22 @@ EmoteRegistryManager::EmoteRegistryManager() {
     this->m_unmodifiedVanillaRegistry = geode::EmojiRegistry::vanillaEmojis().clone();
 }
 
-//note: strings are pre-lowered by callers. thanks :3
-Result<> EmoteRegistryManager::RegisterEmojiToAllLabels(std::string name, std::string frameName) {
-    if (this->m_registeredEmojis.contains(name))
-        return Err("emote already exists");
+Result<> EmoteRegistryManager::RegisterDefToAllLabels(const CustomEmoteDef* def) {
+    const std::string name(def->GetName());
+    if (this->m_globalNames.contains(name))
+        return Err("emote '{}' already exists in the global registry", name);
 
+    auto entryRes = this->CreateOrGetEntryForDef(def);
+    if (entryRes.isErr())
+        return Err(std::move(entryRes).unwrapErr());
 
-    //utf8 -> utf32
-    auto convertRes = geode::utils::string::utf8ToUtf32(name);
-    if (convertRes.isErr()) return Err("could not convert emote name to utf32: {}", convertRes.unwrapErr());
+    const auto& entry = entryRes.unwrap();
 
-    auto key = std::move(convertRes.unwrap());
-    key.insert(key.begin(), U':');
-    key.push_back(U':');
+    this->m_globalNames.insert(name);
 
-    EmoteEntry entry {
-        .registryKey = std::move(key),
-        .frameName = std::move(frameName)
-    };
-
-    auto [it, _] = this->m_registeredEmojis.emplace(std::move(name), std::move(entry));
-
-    //add to label's registry
+    //add to vanilla registry (used by all labels)
     auto& registry = const_cast<geode::EmojiRegistry&>(geode::EmojiRegistry::vanillaEmojis());
-    registry.insert(it->second.registryKey, it->second.frameName);
+    registry.insert(entry.registryKey, entry.frameName);
 
     return Ok();
 }
@@ -69,10 +61,23 @@ const std::vector<CustomEmojiRegistry*> EmoteRegistryManager::GetAllRegistriesFo
     return out;
 }
 
-Result<const EmoteEntry&> EmoteRegistryManager::StorageDataForEmoteName(const std::string& name) const {
-    const auto it = this->m_registeredEmojis.find(name);
-    if (it == this->m_registeredEmojis.end())
-        return Err("emote with utf-8 name '{}' not found in registry", name);
+Result<const EmoteEntry&> EmoteRegistryManager::CreateOrGetEntryForDef(const CustomEmoteDef* def) {
+    const std::string name (def->GetName());
+
+    if (const auto it = this->m_registeredEmojis.find(def); it != this->m_registeredEmojis.end())
+        return Ok(it->second);
+
+    auto convertRes = geode::utils::string::utf8ToUtf32(name);
+    if (convertRes.isErr()) return Err("could not convert emote name '{}' to utf32: {}", name, convertRes.unwrapErr());
+
+    auto key = std::move(convertRes.unwrap());
+    key.insert(key.begin(), U':');
+    key.push_back(U':');
+
+    auto [it, _] = this->m_registeredEmojis.emplace(def, EmoteEntry{
+        .registryKey = std::move(key),
+        .frameName = fmt::format("particle_{}_001.png", def->GetAbsoluteParticleIndex())
+    });
 
     return Ok(it->second);
 }
