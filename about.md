@@ -101,9 +101,10 @@ $on_game(Loaded) {
     //For example, say you have a geode::Label called label...
     label->setEmojiRegistry(*registry);
 }
+```
 
 For all functions of the CustomEmojiRegistry, see its header file.
-```
+
 
 ### Notes
 
